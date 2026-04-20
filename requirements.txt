@@ -1,0 +1,7 @@
+Flask==3.1.0
+pyttsx3==2.98
+Pillow==11.1.0
+pytesseract==0.3.13
+easyocr==1.7.2
+# Optional future integrations:
+# SpeechRecognition==3.14.1

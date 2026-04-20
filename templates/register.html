@@ -1,0 +1,263 @@
+{% extends "base.html" %}
+{% block title %}VisionMed | Patient Registration{% endblock %}
+
+{% block content %}
+<section class="page-shell pb-5">
+    <div class="container">
+        <div class="section-heading mb-4">
+            <span class="eyebrow">Patient onboarding</span>
+            <h1>Register a patient profile and medicine schedule.</h1>
+            <p>Every section is optimized for healthcare clarity and accessible navigation.</p>
+        </div>
+
+        <form method="post" enctype="multipart/form-data" class="registration-form">
+            <div class="row g-4">
+                <div class="col-lg-8">
+                    <div class="glass-card p-4 mb-4">
+                        <div class="card-heading">
+                            <h2>Personal Information</h2>
+                            <p>Core patient identity and accessibility preferences.</p>
+                        </div>
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label" for="full_name">Full name</label>
+                                <input class="form-control form-control-lg" id="full_name" name="full_name" required>
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label" for="age">Age</label>
+                                <input class="form-control form-control-lg" id="age" name="age" type="number" min="0" max="120">
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label" for="gender">Gender</label>
+                                <select class="form-select form-select-lg" id="gender" name="gender">
+                                    <option value="">Select</option>
+                                    {% for option in gender_options %}
+                                    <option value="{{ option }}">{{ option }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label" for="dob">Date of birth</label>
+                                <input class="form-control form-control-lg" id="dob" name="dob" type="date">
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label" for="blood_group">Blood group</label>
+                                <select class="form-select form-select-lg" id="blood_group" name="blood_group">
+                                    <option value="">Select</option>
+                                    {% for option in blood_group_options %}
+                                    <option value="{{ option }}">{{ option }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label" for="language">Preferred language</label>
+                                <select class="form-select form-select-lg" id="language" name="language">
+                                    <option value="">Select</option>
+                                    {% for option in language_options %}
+                                    <option value="{{ option }}">{{ option }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label" for="address">Address</label>
+                                <textarea class="form-control form-control-lg" id="address" name="address" rows="3"></textarea>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label" for="blindness_grade">Blindness grade</label>
+                                <select class="form-select form-select-lg" id="blindness_grade" name="blindness_grade" data-toggle-target="blindness-other-field">
+                                    <option value="">Select grade</option>
+                                    {% for option in blindness_options %}
+                                    <option value="{{ option }}">{{ option }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            <div class="col-md-6 d-none" id="blindness-other-field">
+                                <label class="form-label" for="blindness_other">Other vision condition</label>
+                                <input class="form-control form-control-lg" id="blindness_other" name="blindness_other">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label" for="profile_photo">Profile photo</label>
+                                <input class="form-control form-control-lg" id="profile_photo" name="profile_photo" type="file" accept="image/*">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="glass-card p-4 mb-4">
+                        <div class="card-heading">
+                            <h2>Medical History</h2>
+                            <p>Select known conditions and add care notes.</p>
+                        </div>
+                        <div class="check-grid">
+                            {% for option in medical_history_options %}
+                            <label class="check-chip">
+                                <input type="checkbox" name="medical_history" value="{{ option }}" {% if option == "Other" %}data-toggle-target="medical-other-field"{% endif %}>
+                                <span>{{ option }}</span>
+                            </label>
+                            {% endfor %}
+                        </div>
+                        <div class="row g-3 mt-1">
+                            <div class="col-md-6 d-none" id="medical-other-field">
+                                <label class="form-label" for="medical_other">Other medical history</label>
+                                <input class="form-control form-control-lg" id="medical_other" name="medical_other">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label" for="allergies_notes">Allergies notes</label>
+                                <textarea class="form-control form-control-lg" id="allergies_notes" name="allergies_notes" rows="3"></textarea>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label" for="caregiver_notes">Caregiver notes</label>
+                                <textarea class="form-control form-control-lg" id="caregiver_notes" name="caregiver_notes" rows="3"></textarea>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="glass-card p-4 mb-4">
+                        <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
+                            <div class="card-heading mb-0">
+                                <h2>Medicine Schedule</h2>
+                                <p>Add one or more medicines with reminders.</p>
+                            </div>
+                            <button class="btn btn-outline-primary btn-lg" id="addMedicineRow" type="button">
+                                <i class="bi bi-plus-circle"></i> Add Medicine
+                            </button>
+                        </div>
+                        <div id="medicineRows" class="medicine-stack">
+                            <div class="medicine-row">
+                                <div class="row g-3 align-items-end">
+                                    <div class="col-xl-3 col-md-6">
+                                        <label class="form-label">Medicine name</label>
+                                        <input class="form-control form-control-lg" name="medicine_name[]" required>
+                                    </div>
+                                    <div class="col-xl-2 col-md-6">
+                                        <label class="form-label">Dosage</label>
+                                        <input class="form-control form-control-lg" name="dosage[]" placeholder="500 mg" required>
+                                    </div>
+                                    <div class="col-xl-2 col-md-6">
+                                        <label class="form-label">Food timing</label>
+                                        <select class="form-select form-select-lg" name="food_timing[]">
+                                            {% for option in food_timing_options %}
+                                            <option value="{{ option }}">{{ option }}</option>
+                                            {% endfor %}
+                                        </select>
+                                    </div>
+                                    <div class="col-xl-2 col-md-6">
+                                        <label class="form-label">Frequency</label>
+                                        <select class="form-select form-select-lg" name="frequency[]">
+                                            {% for option in frequency_options %}
+                                            <option value="{{ option }}">{{ option }}</option>
+                                            {% endfor %}
+                                        </select>
+                                    </div>
+                                    <div class="col-xl-2 col-md-6">
+                                        <label class="form-label">Reminder time</label>
+                                        <input class="form-control form-control-lg" name="reminder_time[]" type="time" required>
+                                    </div>
+                                    <div class="col-xl-1 col-md-6">
+                                        <button class="btn btn-danger btn-lg w-100 remove-medicine-row" type="button" aria-label="Remove medicine row">
+                                            <i class="bi bi-trash3"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-lg-4">
+                    <div class="glass-card p-4 mb-4">
+                        <div class="card-heading">
+                            <h2>Attendant Details</h2>
+                            <p>Primary caregiver contact for ongoing support.</p>
+                        </div>
+                        <div class="row g-3">
+                            <div class="col-12">
+                                <label class="form-label" for="attendant_name">Name</label>
+                                <input class="form-control form-control-lg" id="attendant_name" name="attendant_name">
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label" for="attendant_relation">Relation</label>
+                                <input class="form-control form-control-lg" id="attendant_relation" name="attendant_relation">
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label" for="attendant_phone">Phone</label>
+                                <input class="form-control form-control-lg" id="attendant_phone" name="attendant_phone" type="tel">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="glass-card p-4 mb-4">
+                        <div class="card-heading">
+                            <h2>Emergency Contact</h2>
+                            <p>Quick access person for urgent situations.</p>
+                        </div>
+                        <div class="row g-3">
+                            <div class="col-12">
+                                <label class="form-label" for="emergency_name">Name</label>
+                                <input class="form-control form-control-lg" id="emergency_name" name="emergency_name">
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label" for="emergency_relation">Relation</label>
+                                <input class="form-control form-control-lg" id="emergency_relation" name="emergency_relation">
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label" for="emergency_phone">Phone</label>
+                                <input class="form-control form-control-lg" id="emergency_phone" name="emergency_phone" type="tel">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="glass-card p-4">
+                        <div class="save-panel">
+                            <h2>Ready to save?</h2>
+                            <p>The patient profile, medicines, and contact records will be stored in SQLite automatically.</p>
+                            <button class="btn btn-success btn-lg w-100" type="submit">
+                                <i class="bi bi-save2"></i> Save Patient Profile
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </form>
+    </div>
+</section>
+
+<template id="medicineRowTemplate">
+    <div class="medicine-row">
+        <div class="row g-3 align-items-end">
+            <div class="col-xl-3 col-md-6">
+                <label class="form-label">Medicine name</label>
+                <input class="form-control form-control-lg" name="medicine_name[]" required>
+            </div>
+            <div class="col-xl-2 col-md-6">
+                <label class="form-label">Dosage</label>
+                <input class="form-control form-control-lg" name="dosage[]" placeholder="500 mg" required>
+            </div>
+            <div class="col-xl-2 col-md-6">
+                <label class="form-label">Food timing</label>
+                <select class="form-select form-select-lg" name="food_timing[]">
+                    {% for option in food_timing_options %}
+                    <option value="{{ option }}">{{ option }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-xl-2 col-md-6">
+                <label class="form-label">Frequency</label>
+                <select class="form-select form-select-lg" name="frequency[]">
+                    {% for option in frequency_options %}
+                    <option value="{{ option }}">{{ option }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-xl-2 col-md-6">
+                <label class="form-label">Reminder time</label>
+                <input class="form-control form-control-lg" name="reminder_time[]" type="time" required>
+            </div>
+            <div class="col-xl-1 col-md-6">
+                <button class="btn btn-danger btn-lg w-100 remove-medicine-row" type="button" aria-label="Remove medicine row">
+                    <i class="bi bi-trash3"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+</template>
+{% endblock %}

@@ -1,0 +1,139 @@
+{% extends "base.html" %}
+{% block title %}VisionMed | Medicine Scanner{% endblock %}
+
+{% block content %}
+<section class="page-shell pb-5">
+    <div class="container">
+        <div class="section-heading mb-4">
+            <span class="eyebrow">Medicine verification</span>
+            <h1>Scanner verification for {{ patient.full_name }}</h1>
+            <p>Upload a medicine strip image, extract label text with OCR, match it against the scheduled medicines in SQLite, and hear the result instantly.</p>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-lg-7">
+                <div class="glass-card p-4 h-100">
+                    <form method="post" enctype="multipart/form-data">
+                        <div class="row g-3">
+                            <div class="col-12">
+                                <label class="form-label" for="medicine_id">Expected medicine</label>
+                                <select class="form-select form-select-lg" id="medicine_id" name="medicine_id">
+                                    <option value="">Auto-match from the scheduled medicines</option>
+                                    {% for medicine in medicines %}
+                                    <option value="{{ medicine.id }}">{{ medicine.medicine_name }} | {{ medicine.dosage }}</option>
+                                    {% endfor %}
+                                </select>
+                                <div class="form-text">Leave this blank to let OCR match the strip against the full scheduled medicine list.</div>
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label" for="medicine_image">Upload medicine image</label>
+                                <input class="form-control form-control-lg" id="medicine_image" name="medicine_image" type="file" accept="image/*" required>
+                            </div>
+                            <div class="col-12">
+                                <button class="btn btn-primary btn-lg" type="submit">
+                                    <i class="bi bi-search-heart"></i> Verify Medicine
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+
+                    <div class="scanner-placeholder mt-4">
+                        <div class="placeholder-top">
+                            <span class="status-pill">Webcam mode</span>
+                            <span class="text-muted">Prepared for OpenCV live camera integration</span>
+                        </div>
+                        <div class="scanner-frame">
+                            <i class="bi bi-camera-video"></i>
+                            <p>Attach a real-time webcam feed here for future on-device verification.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-5">
+                <div class="glass-card p-4 h-100">
+                    <div class="card-heading">
+                        <h2>Verification Result</h2>
+                        <p>OCR reads the uploaded strip and compares the detected text with the patient's scheduled medicines stored in SQLite.</p>
+                    </div>
+
+                    {% if uploaded_image %}
+                    <div class="upload-preview mb-4">
+                        <img src="{{ url_for('static', filename=uploaded_image) }}" alt="Uploaded medicine preview">
+                    </div>
+                    {% endif %}
+
+                    {% if scan_result %}
+                    <div class="scan-result {{ scan_result.status }}">
+                        <h3>{{ scan_result.title }}</h3>
+                        <p>{{ scan_result.message }}</p>
+                        {% if scan_result.matched_name %}
+                        <span class="status-pill">Detected: {{ scan_result.matched_name }}</span>
+                        {% endif %}
+                        {% if scan_result.expected_name %}
+                        <span class="status-pill">Expected: {{ scan_result.expected_name }}</span>
+                        {% endif %}
+                        {% if scan_result.ocr_engine %}
+                        <span class="status-pill">OCR: {{ scan_result.ocr_engine }}</span>
+                        {% endif %}
+                        {% if scan_result.confidence is not none %}
+                        <span class="status-pill">Confidence: {{ "%.0f"|format(scan_result.confidence * 100) }}%</span>
+                        {% endif %}
+                    </div>
+
+                    <div class="future-ready-note mt-4">
+                        <h3>Detected medicine text</h3>
+                        {% if scan_result.detected_segments %}
+                        <div class="detail-tags mt-3">
+                            {% for segment in scan_result.detected_segments %}
+                            <span class="status-pill">{{ segment }}</span>
+                            {% endfor %}
+                        </div>
+                        <p class="mt-3 mb-0">{{ scan_result.detected_text }}</p>
+                        {% else %}
+                        <p class="mb-0">No readable text was extracted from the uploaded strip.</p>
+                        {% endif %}
+                    </div>
+
+                    <div class="future-ready-note mt-4">
+                        <h3>Voice response</h3>
+                        <p class="mb-0">{{ scan_result.voice_text }}</p>
+                        {% if scan_audio_url %}
+                        <audio class="w-100 mt-3" controls preload="metadata">
+                            <source src="{{ scan_audio_url }}" type="audio/wav">
+                        </audio>
+                        {% endif %}
+                    </div>
+                    {% else %}
+                    <div class="empty-state">
+                        <i class="bi bi-capsule"></i>
+                        <p>Upload a medicine strip image to extract text with OCR and compare it with the patient's schedule.</p>
+                    </div>
+                    {% endif %}
+
+                    <div class="future-ready-note mt-4">
+                        <h3>OCR pipeline details</h3>
+                        <ul class="list-unstyled mb-0">
+                            <li>EasyOCR is used first when available for strip-text extraction.</li>
+                            <li>Tesseract acts as a fallback OCR engine when configured.</li>
+                            <li>Detected text is matched with scheduled medicines stored in SQLite.</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+{% if scan_result %}
+<script>
+    window.visionMedScanner = {
+        audioUrl: {{ scan_audio_url | tojson }},
+        voiceText: {{ scan_result.voice_text | tojson }},
+        autoSpeak: true
+    };
+</script>
+{% endif %}
+{% endblock %}

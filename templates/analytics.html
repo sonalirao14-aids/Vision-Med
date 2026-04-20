@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% block title %}VisionMed | Analytics{% endblock %}
+
+{% block head %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+{% endblock %}
+
+{% block content %}
+<section class="page-shell pb-5">
+    <div class="container">
+        <div class="section-heading mb-4">
+            <span class="eyebrow">Adherence analytics</span>
+            <h1>{{ patient.full_name }} medicine performance</h1>
+            <p>Review on-time adherence, missed doses, and weekly completion trends.</p>
+        </div>
+
+        <div class="row g-4 mb-4">
+            <div class="col-md-4">
+                <div class="metric-surface">
+                    <span class="metric-label">% medicines taken on time</span>
+                    <strong class="surface-value">{{ analytics.on_time_percent }}%</strong>
+                    <p>Measured against a 30 minute on-time window.</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="metric-surface">
+                    <span class="metric-label">Missed doses</span>
+                    <strong class="surface-value">{{ analytics.missed_doses }}</strong>
+                    <p>Total missed doses across the current 7-day view.</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="metric-surface">
+                    <span class="metric-label">Taken entries</span>
+                    <strong class="surface-value">{{ analytics.taken_total }}</strong>
+                    <p>Total medicine logs completed in the active period.</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-lg-8">
+                <div class="glass-card p-4">
+                    <div class="card-heading">
+                        <h2>Weekly Performance</h2>
+                        <p>Daily completion percentage across the last 7 days.</p>
+                    </div>
+                    <canvas id="weeklyChart" height="120"></canvas>
+                </div>
+            </div>
+            <div class="col-lg-4">
+                <div class="glass-card p-4 h-100">
+                    <div class="card-heading">
+                        <h2>Status Breakdown</h2>
+                        <p>Current distribution of taken, missed, and pending logs.</p>
+                    </div>
+                    <canvas id="statusChart" height="240"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    window.visionMedAnalytics = {{ analytics | tojson }};
+</script>
+{% endblock %}

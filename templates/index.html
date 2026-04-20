@@ -1,0 +1,135 @@
+{% extends "base.html" %}
+{% block title %}VisionMed | Healthcare Accessibility{% endblock %}
+
+{% block content %}
+<section class="hero-section">
+    <div class="container">
+        <div class="row align-items-center g-4">
+            <div class="col-lg-7">
+                <div class="hero-content">
+                    <span class="eyebrow">Accessible medicine management</span>
+                    <h1>VisionMed helps visually impaired patients stay safe, independent, and on schedule.</h1>
+                    <p class="hero-copy">
+                        Register patients, organize medicine schedules, activate voice reminders, verify medicines with AI-ready scanning, and track adherence from one polished care dashboard.
+                    </p>
+                    <div class="d-flex flex-wrap gap-3">
+                        <a href="{{ url_for('register') }}" class="btn btn-primary btn-lg px-4">Start Registration</a>
+                        {% if latest_patient %}
+                        <a href="{{ url_for('dashboard', patient_id=latest_patient.id) }}" class="btn btn-outline-primary btn-lg px-4">Open Latest Dashboard</a>
+                        {% endif %}
+                    </div>
+                    <div class="hero-metrics">
+                        <div class="metric-card">
+                            <span class="metric-value">{{ patient_count }}</span>
+                            <span class="metric-label">patients registered</span>
+                        </div>
+                        <div class="metric-card">
+                            <span class="metric-value">24/7</span>
+                            <span class="metric-label">care visibility</span>
+                        </div>
+                        <div class="metric-card">
+                            <span class="metric-value">AI Ready</span>
+                            <span class="metric-label">scanner pipeline</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-5">
+                <div class="hero-panel">
+                    <div class="hero-panel-header">
+                        <span class="panel-pill"><i class="bi bi-ear"></i> Voice reminders</span>
+                        <span class="panel-pill"><i class="bi bi-phone"></i> Emergency SOS</span>
+                    </div>
+                    <div class="care-preview">
+                        <div class="care-line">
+                            <span class="care-icon success"><i class="bi bi-check2-circle"></i></span>
+                            <div>
+                                <strong>Accessible care workflow</strong>
+                                <p>Large buttons, keyboard support, dark mode, and high contrast controls are built into every page.</p>
+                            </div>
+                        </div>
+                        <div class="care-line">
+                            <span class="care-icon primary"><i class="bi bi-capsule-pill"></i></span>
+                            <div>
+                                <strong>Structured daily schedules</strong>
+                                <p>Medicine reminders, dosage details, and progress tracking stay visible throughout the day.</p>
+                            </div>
+                        </div>
+                        <div class="care-line">
+                            <span class="care-icon accent"><i class="bi bi-activity"></i></span>
+                            <div>
+                                <strong>Adherence analytics</strong>
+                                <p>Monitor on-time performance, missed doses, and weekly trends with accessible charts and summaries.</p>
+                            </div>
+                        </div>
+                    </div>
+                    {% if latest_patient %}
+                    <div class="latest-patient-card">
+                        <p class="mb-1 text-muted">Latest registered patient</p>
+                        <h3>{{ latest_patient.full_name }}</h3>
+                        <div class="d-flex flex-wrap gap-2">
+                            <span class="status-pill">{{ latest_patient.blindness_display }}</span>
+                            <span class="status-pill">{{ latest_patient.language }}</span>
+                            <span class="status-pill">{{ latest_patient.blood_group }}</span>
+                        </div>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="feature-section py-5">
+    <div class="container">
+        <div class="section-heading">
+            <span class="eyebrow">Platform modules</span>
+            <h2>Built for medicine safety, adherence, and caregiver confidence.</h2>
+        </div>
+        <div class="row g-4">
+            <div class="col-md-6 col-xl-4">
+                <article class="feature-card">
+                    <div class="feature-icon"><i class="bi bi-person-badge"></i></div>
+                    <h3>Patient registration</h3>
+                    <p>Capture demographics, blindness grade, history, caregiver details, and a full medicine schedule in one flow.</p>
+                </article>
+            </div>
+            <div class="col-md-6 col-xl-4">
+                <article class="feature-card">
+                    <div class="feature-icon"><i class="bi bi-volume-up"></i></div>
+                    <h3>Voice reminders</h3>
+                    <p>Use voice prompts and one-tap completion tracking to support medicine adherence throughout the day.</p>
+                </article>
+            </div>
+            <div class="col-md-6 col-xl-4">
+                <article class="feature-card">
+                    <div class="feature-icon"><i class="bi bi-camera2"></i></div>
+                    <h3>Medicine scanner</h3>
+                    <p>Verify uploaded medicine images with a mock AI pipeline that is ready for OpenCV and TensorFlow expansion.</p>
+                </article>
+            </div>
+            <div class="col-md-6 col-xl-4">
+                <article class="feature-card">
+                    <div class="feature-icon"><i class="bi bi-exclamation-diamond"></i></div>
+                    <h3>Emergency SOS</h3>
+                    <p>Surface caregiver and emergency phone numbers instantly with quick call links inside the dashboard.</p>
+                </article>
+            </div>
+            <div class="col-md-6 col-xl-4">
+                <article class="feature-card">
+                    <div class="feature-icon"><i class="bi bi-bar-chart"></i></div>
+                    <h3>Adherence analytics</h3>
+                    <p>Measure on-time medicine performance, spot missed doses, and review weekly care patterns clearly.</p>
+                </article>
+            </div>
+            <div class="col-md-6 col-xl-4">
+                <article class="feature-card">
+                    <div class="feature-icon"><i class="bi bi-universal-access"></i></div>
+                    <h3>Accessibility-first design</h3>
+                    <p>High contrast, dark mode, large text, and keyboard-friendly interactions support confident use.</p>
+                </article>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

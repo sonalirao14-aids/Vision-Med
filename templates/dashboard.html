@@ -1,0 +1,243 @@
+{% extends "base.html" %}
+{% block title %}VisionMed | Dashboard{% endblock %}
+
+{% block content %}
+<section class="page-shell pb-5">
+    <div class="container">
+        <div class="dashboard-hero">
+            <div class="row g-4 align-items-stretch">
+                <div class="col-xl-8">
+                    <div class="glass-card dashboard-profile-card h-100">
+                        <div class="profile-layout">
+                            <div class="profile-visual">
+                                {% if patient.profile_photo %}
+                                <img src="{{ url_for('static', filename=patient.profile_photo) }}" alt="{{ patient.full_name }} profile photo" class="patient-photo">
+                                {% else %}
+                                <div class="avatar-fallback">{{ patient.full_name[:1] }}</div>
+                                {% endif %}
+                            </div>
+                            <div class="profile-details">
+                                <span class="eyebrow">Patient dashboard</span>
+                                <h1>{{ patient.full_name }}</h1>
+                                <div class="detail-tags">
+                                    <span class="status-pill">{{ patient.age or "Age not set" }}</span>
+                                    <span class="status-pill">{{ patient.blindness_display or "Vision profile pending" }}</span>
+                                    <span class="status-pill">{{ patient.language or "Language not set" }}</span>
+                                </div>
+                                <p class="dashboard-copy">
+                                    Medicine adherence, accessibility controls, and emergency support are ready for today's care routine.
+                                </p>
+                                <div class="action-grid">
+                                    <a href="{{ url_for('scanner', patient_id=patient.id) }}" class="btn btn-primary btn-lg">
+                                        <i class="bi bi-camera2"></i> Start Scanner
+                                    </a>
+                                    <button class="btn btn-outline-primary btn-lg" id="voiceAssistantButton" type="button" data-summary="{{ voice_summary }}">
+                                        <i class="bi bi-volume-up"></i> Voice Assistant
+                                    </button>
+                                    <button class="btn btn-danger btn-lg" type="button" data-bs-toggle="modal" data-bs-target="#sosModal">
+                                        <i class="bi bi-exclamation-octagon"></i> Emergency SOS
+                                    </button>
+                                    <a href="#todaySchedule" class="btn btn-success btn-lg">
+                                        <i class="bi bi-calendar2-week"></i> Today Schedule
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-xl-4">
+                    <div class="glass-card next-dose-card h-100">
+                        <span class="eyebrow">Next medicine due</span>
+                        {% if next_due %}
+                        <h2>{{ next_due.medicine_name }}</h2>
+                        <p class="dose-timing">{{ next_due.scheduled_for | pretty_datetime }}</p>
+                        <div class="info-list">
+                            <div><strong>Dosage:</strong> {{ next_due.dosage }}</div>
+                            <div><strong>Meal timing:</strong> {{ next_due.food_timing }}</div>
+                            <div><strong>Frequency:</strong> {{ next_due.frequency }}</div>
+                        </div>
+                        {% else %}
+                        <h2>All medicines completed</h2>
+                        <p class="dose-timing">No pending reminders right now.</p>
+                        {% endif %}
+                        <a href="{{ url_for('analytics', patient_id=patient.id) }}" class="btn btn-outline-success btn-lg mt-3">Open Analytics</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row g-4 mt-1">
+            <div class="col-md-4">
+                <div class="metric-surface">
+                    <span class="metric-label">Today completed medicines</span>
+                    <strong class="surface-value">{{ today_completed_count }}</strong>
+                    <p>Marked as taken today.</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="metric-surface">
+                    <span class="metric-label">Missed medicines</span>
+                    <strong class="surface-value">{{ missed_count }}</strong>
+                    <p>Past the reminder window.</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="metric-surface">
+                    <span class="metric-label">Pending today</span>
+                    <strong class="surface-value">{{ pending_count }}</strong>
+                    <p>Still scheduled for completion.</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="row g-4 mt-1">
+            <div class="col-lg-8">
+                <div class="glass-card p-4" id="todaySchedule">
+                    <div class="card-heading d-flex flex-wrap justify-content-between align-items-center gap-3">
+                        <div>
+                            <h2>Today Schedule</h2>
+                            <p>One-tap medicine confirmation with voice reminder support.</p>
+                        </div>
+                        <a href="{{ url_for('scanner', patient_id=patient.id) }}" class="btn btn-outline-primary btn-lg">Verify Medicine</a>
+                    </div>
+
+                    {% if today_logs %}
+                    <div class="table-responsive mt-3">
+                        <table class="table align-middle schedule-table">
+                            <thead>
+                                <tr>
+                                    <th>Medicine</th>
+                                    <th>Time</th>
+                                    <th>Food</th>
+                                    <th>Status</th>
+                                    <th class="text-end">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for log in today_logs %}
+                                <tr data-log-row="{{ log.id }}">
+                                    <td>
+                                        <strong>{{ log.medicine_name }}</strong>
+                                        <div class="text-muted small">{{ log.dosage }} | {{ log.frequency }}</div>
+                                    </td>
+                                    <td>{{ log.scheduled_for | pretty_datetime }}</td>
+                                    <td>{{ log.food_timing }}</td>
+                                    <td>
+                                        <span class="badge rounded-pill text-bg-{% if log.status == 'taken' %}success{% elif log.status == 'missed' %}danger{% else %}warning{% endif %}" data-status-badge>
+                                            {{ log.status|title }}
+                                        </span>
+                                    </td>
+                                    <td class="text-end">
+                                        <button
+                                            class="btn btn-success btn-lg mark-taken-button {% if log.status == 'taken' %}d-none{% endif %}"
+                                            type="button"
+                                            data-log-id="{{ log.id }}"
+                                        >
+                                            Mark as Taken
+                                        </button>
+                                        <span class="small text-muted taken-label {% if log.status != 'taken' %}d-none{% endif %}" data-taken-label>
+                                            Completed
+                                        </span>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <div class="empty-state mt-3">
+                        <i class="bi bi-calendar-check"></i>
+                        <p>No medicine logs are available today yet.</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="col-lg-4">
+                <div class="glass-card p-4 h-100">
+                    <div class="card-heading">
+                        <h2>Medical History Panel</h2>
+                        <p>Important care context in one place.</p>
+                    </div>
+                    <div class="info-panel">
+                        <h3>Known conditions</h3>
+                        <div class="detail-tags">
+                            {% for item in patient.medical_history %}
+                            <span class="status-pill">{{ item }}</span>
+                            {% else %}
+                            <span class="status-pill">No conditions recorded</span>
+                            {% endfor %}
+                            {% if patient.medical_other %}
+                            <span class="status-pill">{{ patient.medical_other }}</span>
+                            {% endif %}
+                        </div>
+
+                        <h3>Allergies</h3>
+                        <p>{{ patient.allergies_notes or "No allergy notes recorded." }}</p>
+
+                        <h3>Caregiver notes</h3>
+                        <p>{{ patient.caregiver_notes or "No caregiver notes recorded." }}</p>
+
+                        <h3>Emergency support</h3>
+                        <div class="contact-stack">
+                            {% if contacts.attendant %}
+                            <div class="contact-card">
+                                <strong>Attendant</strong>
+                                <span>{{ contacts.attendant.name }} | {{ contacts.attendant.relation }}</span>
+                                <a href="tel:{{ contacts.attendant.phone }}">{{ contacts.attendant.phone }}</a>
+                            </div>
+                            {% endif %}
+                            {% if contacts.emergency %}
+                            <div class="contact-card">
+                                <strong>Emergency contact</strong>
+                                <span>{{ contacts.emergency.name }} | {{ contacts.emergency.relation }}</span>
+                                <a href="tel:{{ contacts.emergency.phone }}">{{ contacts.emergency.phone }}</a>
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<div class="modal fade" id="sosModal" tabindex="-1" aria-labelledby="sosModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content sos-modal">
+            <div class="modal-header border-0">
+                <div>
+                    <span class="eyebrow">Emergency SOS</span>
+                    <h2 class="modal-title" id="sosModalLabel">Reach support immediately</h2>
+                </div>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                {% if contacts.attendant %}
+                <div class="sos-contact">
+                    <h3>Caregiver phone</h3>
+                    <p>{{ contacts.attendant.name }} | {{ contacts.attendant.relation }}</p>
+                    <a class="btn btn-outline-primary btn-lg w-100" href="tel:{{ contacts.attendant.phone }}">Call {{ contacts.attendant.phone }}</a>
+                </div>
+                {% endif %}
+                {% if contacts.emergency %}
+                <div class="sos-contact">
+                    <h3>Emergency contact</h3>
+                    <p>{{ contacts.emergency.name }} | {{ contacts.emergency.relation }}</p>
+                    <a class="btn btn-danger btn-lg w-100" href="tel:{{ contacts.emergency.phone }}">Call {{ contacts.emergency.phone }}</a>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    window.visionMedDashboard = {
+        patientId: {{ patient.id }},
+    };
+</script>
+{% endblock %}
